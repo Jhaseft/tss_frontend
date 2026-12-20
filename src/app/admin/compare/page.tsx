@@ -64,8 +64,13 @@ export default function ComparePage() {
       .then((d) => setter(d.questions.map((q) => ({ id: q.questionId, text: q.text, type: q.type }))))
       .catch(() => setter([]));
   }
-  useEffect(() => { loadQuestions(surveyA, setQuestionsA); setQa(""); }, [surveyA]);
-  useEffect(() => { loadQuestions(surveyB, setQuestionsB); setQb(""); }, [surveyB]);
+  // Al cambiar una encuesta se recarga su catálogo, se limpia la pregunta elegida y se descarta
+  // el resultado anterior: así la tabla nunca muestra la muestra de una encuesta que ya no está
+  // seleccionada (M07 · CP-14).
+  useEffect(() => { loadQuestions(surveyA, setQuestionsA); setQa(""); setResult(null); }, [surveyA]);
+  useEffect(() => { loadQuestions(surveyB, setQuestionsB); setQb(""); setResult(null); }, [surveyB]);
+  // Cambiar la pregunta también invalida el resultado mostrado hasta recalcular.
+  useEffect(() => { setResult(null); }, [qa, qb]);
 
   const allowed = mode === "KEYWORDS" ? KW_TYPES : CAT_TYPES;
   const filteredA = questionsA.filter((q) => allowed.has(q.type));

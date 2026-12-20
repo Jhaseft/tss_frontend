@@ -101,9 +101,21 @@ export default function SimulacionPage() {
 
   useEffect(() => {
     if (!id) return;
-    api.get<{ questions: Question[] }>(`/api/surveys/${id}/stats`)
+    api.get<{ questions: any[] }>(`/api/surveys/${id}/stats`)
       .then((data: any) => {
-        const valid = (data.questions as Question[]).filter((q) => SIM_TYPES.has(q.type));
+        const valid: Question[] = [];
+        for (const q of data.questions as any[]) {
+          if (!SIM_TYPES.has(q.type)) continue;
+          // Las matrices Likert vienen agrupadas; cada ítem debe poder simularse por separado
+          // (antes solo quedaba seleccionable el primer ítem del grupo) — M09 · CP-13.
+          if (q.type === "MATRIX_LIKERT" && q.matrixItems?.length) {
+            for (const it of q.matrixItems) {
+              valid.push({ questionId: it.questionId, text: `📊 ${it.text}`, type: "MATRIX_LIKERT" });
+            }
+          } else {
+            valid.push({ questionId: q.questionId, text: q.text, type: q.type });
+          }
+        }
         setQuestions(valid);
       })
       .catch(() => setError("No se pudieron cargar las preguntas."));

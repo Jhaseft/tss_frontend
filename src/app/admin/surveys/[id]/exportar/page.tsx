@@ -25,15 +25,20 @@ function DownloadCard({
       const r = await fetch(url, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-      if (!r.ok) throw new Error(`Error ${r.status}`);
+      if (!r.ok) {
+        // El backend devuelve el motivo en texto plano ante un fallo de generación.
+        const detail = await r.text().catch(() => "");
+        throw new Error(detail || `Error ${r.status}`);
+      }
       const blob = await r.blob();
+      if (blob.size === 0) throw new Error("El archivo llegó vacío.");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = filename;
       a.click();
       URL.revokeObjectURL(a.href);
     } catch (e: any) {
-      setError("No se pudo descargar el archivo.");
+      setError(e?.message ? `No se pudo descargar: ${e.message}` : "No se pudo descargar el archivo.");
     } finally {
       setLoading(false);
     }

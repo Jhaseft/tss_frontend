@@ -27,6 +27,8 @@ type CrossTabResult = {
   rowTotals: number[];
   colTotals: number[];
   n: number;
+  eligibleBoth?: number;   // respondieron ambas variables
+  excludedCount?: number;  // elegibles que no caen en una categoría única (p. ej. dos áreas)
   chiSquare: number;
   degreesOfFreedom: number;
   pValue: number;
@@ -225,7 +227,7 @@ export default function AnalisisPage() {
                 {pLabel(result.pValue)}
               </p>
               <p className={`text-xs mt-0.5 ${result.significant ? "text-green-600" : "text-gray-400"}`}>
-                {result.significant ? "Dependencia significativa" : "Sin dependencia (α=0.05)"}
+                {result.significant ? "Dependencia significativa" : "Sin evidencia de asociación (α=0.05)"}
               </p>
             </div>
             <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
@@ -241,6 +243,21 @@ export default function AnalisisPage() {
               </p>
             </div>
           </div>
+
+          {/* Declaración de la muestra efectiva (M06): elegibles, usados y exclusiones */}
+          {result.eligibleBoth !== undefined && (
+            <div className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-gray-800">Muestra del cruce:</span>{" "}
+              respondieron ambas variables <strong>{result.eligibleBoth}</strong> ·
+              entraron en la tabla <strong>{result.n}</strong>
+              {!!result.excludedCount && (
+                <> · excluidos <strong>{result.excludedCount}</strong>{" "}
+                <span className="text-gray-500">
+                  (no caen en una categoría única, p. ej. respuestas con dos áreas)
+                </span></>
+              )}
+            </div>
+          )}
 
           {/* Tabla de contingencia */}
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
